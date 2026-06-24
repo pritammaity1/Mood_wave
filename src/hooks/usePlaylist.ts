@@ -1,0 +1,57 @@
+import { useState, useCallback } from "react";
+import axios from "axios";
+import type { Mood, PlaylistState, PlaylistResponse } from "../types";
+
+export const usePlaylist = () => {
+  const [state, setState] = useState<PlaylistState>({
+    data: null,
+    isLoading: false,
+    error: null,
+  });
+
+  const fetchPlaylist = useCallback(async (mood: Mood) => {
+    setState({ data: null, isLoading: true, error: null });
+
+    try {
+      const response = await axios.post<PlaylistResponse>("/api/playlist", {
+        moodId: mood.id,
+        moodLabel: mood.label,
+        moodSublabel: mood.sublabel,
+      });
+
+      setState({
+        data: response.data,
+        isLoading: false,
+        error: null,
+      });
+    } catch (err) {
+      const message = axios.isAxiosError(err)
+        ? (err.response?.data?.error ?? "Failed to fetch playlist")
+        : "Something went wrong";
+
+      setState({
+        data: null,
+        isLoading: false,
+        error: message,
+      });
+    }
+  }, []);
+
+  const clearPlaylist = useCallback(() => {
+    setState({ data: null, isLoading: false, error: null });
+  }, []);
+
+  const regenerate = useCallback(
+    (mood: Mood) => fetchPlaylist(mood),
+    [fetchPlaylist],
+  );
+
+  return {
+    playlist: state.data,
+    isLoading: state.isLoading,
+    error: state.error,
+    fetchPlaylist,
+    regenerate,
+    clearPlaylist,
+  };
+};
