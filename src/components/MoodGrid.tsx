@@ -42,15 +42,26 @@ const MoodPill = ({ mood, isActive, isLoading, onSelect }: MoodPillProps) => {
       disabled={isLoading}
       aria-pressed={isActive}
       aria-label={`Select ${label} mood`}
-      className={`relative flex flex-col items-center justify-center rounded-2xl px-2 py-4 gap-1.5 border transition-all duration-200 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${isLoading ? "opacity-50 cursor-not-allowed" : "hover:-translate-y-1 active:scale-95"} ${isActive ? "scale-[1.03]" : ""} `}
+      className="
+        relative w-full flex flex-col items-center justify-center
+        gap-1.5 rounded-2xl py-4 px-2
+        transition-all duration-200
+        hover:-translate-y-1 hover:scale-[1.04]
+        active:scale-95
+        disabled:opacity-50 disabled:cursor-not-allowed
+        disabled:hover:translate-y-0 disabled:hover:scale-100
+        focus:outline-none
+      "
       style={{
-        background: isActive ? `rgba(${colorRgb},0.12)` : "rgba(255,255,0.02)",
-        borderColor: isActive ? `rgba(${colorRgb},0.05)` : "rgba(255,255,0.07)",
-        boxShadow: isActive ? `0 0 20px rgba${colorRgb},0.08` : "none",
+        background: isActive
+          ? `rgba(${colorRgb}, 0.12)`
+          : "rgba(255,255,255,0.02)",
+        border: isActive
+          ? `1px solid rgba(${colorRgb}, 0.45)`
+          : "0.5px solid rgba(255,255,255,0.07)",
       }}
     >
-      {/* Active indicator */}
-
+      {/* Active pulse dot */}
       {isActive && (
         <span
           className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full animate-pulse"
@@ -58,29 +69,29 @@ const MoodPill = ({ mood, isActive, isLoading, onSelect }: MoodPillProps) => {
         />
       )}
 
-      {/* icon */}
-
-      <span className="text-2xl leading-none" role="img" aria-hidden="true">
+      {/* Icon */}
+      <span
+        className="text-2xl leading-none transition-all duration-200 hover:scale-110"
+        style={{ opacity: isActive ? 1 : 0.4 }}
+        role="img"
+        aria-hidden="true"
+      >
         {MoodIcons[mood.id]}
       </span>
 
-      {/* label */}
-
+      {/* Label */}
       <span
-        className="text-[11px] font-semibold tracking-wide leading-none font-['Space_Grotesk']"
-        style={{ color: isActive ? color : "rgba(255,255,255,0.38)" }}
+        className="text-[12px] font-semibold tracking-wide leading-none font-['Space_Grotesk'] transition-colors duration-200 block"
+        style={{ color: isActive ? color : "rgba(255,255,255,0.6)" }}
       >
         {label}
       </span>
 
-      {/* sublabel */}
-
+      {/* Sublabel */}
       <span
-        className="text-[9px] leading-none font-['DM_Sans']"
+        className="text-[10px] leading-none font-['DM_Sans'] block"
         style={{
-          color: isActive
-            ? `rgba(${colorRgb}, 0.5)`
-            : "rgba(255,255, 255, 0.18",
+          color: isActive ? `rgba(${colorRgb}, 0.7)` : "rgba(255,255,255,0.4)",
         }}
       >
         {subLabel}
@@ -110,7 +121,13 @@ const MoodGrid = ({
       </div>
 
       {/* 3×4 Grid */}
-      <div className="grid grid-cols-4 gap-2">
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: "8px",
+        }}
+      >
         {moods.map((mood) => (
           <MoodPill
             key={mood.id}

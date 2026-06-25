@@ -4,7 +4,7 @@ export const moods: Mood[] = [
   {
     id: "euphoric",
     label: "Euphoric",
-    sublabel: "Party",
+    subLabel: "Party",
     color: "#FF5FA0",
     colorRgb: "255, 95, 160",
     visualizer: {
@@ -18,7 +18,7 @@ export const moods: Mood[] = [
   {
     id: "melancholic",
     label: "Melancholic",
-    sublabel: "Sad",
+    subLabel: "Sad",
     color: "#5B8DEF",
     colorRgb: "91, 141, 239",
     visualizer: {
@@ -32,7 +32,7 @@ export const moods: Mood[] = [
   {
     id: "focused",
     label: "Focused",
-    sublabel: "Deep Work",
+    subLabel: "Deep Work",
     color: "#34D399",
     colorRgb: "52, 211, 153",
     visualizer: {
@@ -46,7 +46,7 @@ export const moods: Mood[] = [
   {
     id: "angry",
     label: "Angry",
-    sublabel: "Intense",
+    subLabel: "Intense",
     color: "#FF4444",
     colorRgb: "255, 68, 68",
     visualizer: {
@@ -60,7 +60,7 @@ export const moods: Mood[] = [
   {
     id: "chill",
     label: "Chill",
-    sublabel: "Lofi",
+    subLabel: "Lofi",
     color: "#38BDF8",
     colorRgb: "56, 189, 248",
     visualizer: {
@@ -74,7 +74,7 @@ export const moods: Mood[] = [
   {
     id: "romantic",
     label: "Romantic",
-    sublabel: "Dreamy",
+    subLabel: "Dreamy",
     color: "#C084FC",
     colorRgb: "192, 132, 252",
     visualizer: {
@@ -88,7 +88,7 @@ export const moods: Mood[] = [
   {
     id: "dark",
     label: "Dark",
-    sublabel: "Mysterious",
+    subLabel: "Mysterious",
     color: "#818CF8",
     colorRgb: "129, 140, 248",
     visualizer: {
@@ -102,7 +102,7 @@ export const moods: Mood[] = [
   {
     id: "energetic",
     label: "Energetic",
-    sublabel: "Hype",
+    subLabel: "Hype",
     color: "#FB923C",
     colorRgb: "251, 146, 60",
     visualizer: {
@@ -116,7 +116,7 @@ export const moods: Mood[] = [
   {
     id: "nostalgic",
     label: "Nostalgic",
-    sublabel: "Throwback",
+    subLabel: "Throwback",
     color: "#FBBF24",
     colorRgb: "251, 191, 36",
     visualizer: {
@@ -130,7 +130,7 @@ export const moods: Mood[] = [
   {
     id: "nightdrive",
     label: "Night Drive",
-    sublabel: "Synthwave",
+    subLabel: "Synthwave",
     color: "#22D3EE",
     colorRgb: "34, 211, 238",
     visualizer: {
@@ -144,7 +144,7 @@ export const moods: Mood[] = [
   {
     id: "workout",
     label: "Workout",
-    sublabel: "Beast Mode",
+    subLabel: "Beast Mode",
     color: "#A3E635",
     colorRgb: "163, 230, 53",
     visualizer: {
@@ -158,7 +158,7 @@ export const moods: Mood[] = [
   {
     id: "heartbroken",
     label: "Heartbroken",
-    sublabel: "Lonely",
+    subLabel: "Lonely",
     color: "#FB7185",
     colorRgb: "251, 113, 133",
     visualizer: {

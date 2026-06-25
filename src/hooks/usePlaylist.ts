@@ -16,7 +16,7 @@ export const usePlaylist = () => {
       const response = await axios.post<PlaylistResponse>("/api/playlist", {
         moodId: mood.id,
         moodLabel: mood.label,
-        moodSublabel: mood.sublabel,
+        moodSublabel: mood.subLabel,
       });
 
       setState({
@@ -40,6 +40,19 @@ export const usePlaylist = () => {
   const clearPlaylist = useCallback(() => {
     setState({ data: null, isLoading: false, error: null });
   }, []);
+  const shufflePlaylist = useCallback(() => {
+    setState((prev) => {
+      if (!prev.data) return prev;
+      const shuffled = [...prev.data.songs].sort(() => Math.random() - 0.5);
+      return {
+        ...prev,
+        data: {
+          ...prev.data,
+          songs: shuffled,
+        },
+      };
+    });
+  }, []);
 
   const regenerate = useCallback(
     (mood: Mood) => fetchPlaylist(mood),
@@ -53,5 +66,6 @@ export const usePlaylist = () => {
     fetchPlaylist,
     regenerate,
     clearPlaylist,
+    shufflePlaylist,
   };
 };
