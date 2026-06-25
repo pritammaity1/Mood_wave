@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { IncomingMessage, ServerResponse } from "http";
 
 interface Song {
   id: number;
@@ -38,7 +38,7 @@ Rules:
 - return ONLY the JSON object, nothing else
 `;
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -88,7 +88,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           temperature: 0.9,
           topK: 40,
           topP: 0.95,
-          maxOutputTokens: 4096,
+          maxOutputTokens: 8192,
         },
       }),
     });
@@ -121,7 +121,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .replace(/```/g, "")
       .trim();
 
-    const data = JSON.parse(cleaned) as PlaylistResponse;
+    const jsonStart = cleaned.indexOf("{");
+    const jsonEnd = cleaned.lastIndexOf("}");
+
+    if (jsonStart === -1 || jsonEnd === -1) {
+      return res.status(500).json({ error: "No JSON found in response" });
+    }
+    const jsonString = cleaned.substring(jsonStart, jsonEnd + 1);
+    const data = JSON.parse(jsonString) as PlaylistResponse;
 
     if (!data.vibe || !data.tags || !data.songs) {
       return res.status(500).json({ error: "Invalid response structure" });

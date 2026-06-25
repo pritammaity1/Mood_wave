@@ -98,7 +98,7 @@ const App = (): ReactElement => {
 
         {/* Main card */}
         <div
-          className="relative z-10 w-full max-w-[580px] rounded-3xl p-7 flex flex-col gap-5"
+          className="relative z-10 w-full max-w-2xl rounded-3xl p-7 flex flex-col gap-5"
           style={{
             background: "rgba(255,255,255,0.02)",
             border: "0.5px solid rgba(255,255,255,0.08)",

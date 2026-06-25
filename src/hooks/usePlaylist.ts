@@ -13,7 +13,11 @@ export const usePlaylist = () => {
     setState({ data: null, isLoading: true, error: null });
 
     try {
-      const response = await axios.post<PlaylistResponse>("/api/playlist", {
+      const API_URL = import.meta.env.PROD
+        ? "/api/playlist"
+        : "http://localhost:3001/api/playlist";
+
+      const response = await axios.post<PlaylistResponse>(API_URL, {
         moodId: mood.id,
         moodLabel: mood.label,
         moodSublabel: mood.subLabel,
