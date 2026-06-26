@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import type { ReactElement } from "react";
 import "@fontsource/space-grotesk/400.css";
 import "@fontsource/space-grotesk/500.css";
@@ -8,13 +8,14 @@ import "@fontsource/dm-sans/500.css";
 import { useMood } from "./hooks/useMood";
 import { usePlaylist } from "./hooks/usePlaylist";
 import { useVisualizer } from "./hooks/useVisualizer";
-import Controls from "./components/Controls";
 import MoodGrid from "./components/MoodGrid";
-import Playlist from "./components/Playlist";
-
 import VibeCard from "./components/VibeCard";
+import Playlist from "./components/Playlist";
 import Visualizer from "./components/Visualizer";
+import Controls from "./components/Controls";
 import type { Mood } from "./types";
+
+// ─── Star data ────────────────────────────────────────────────────────────────
 
 const STARS = Array.from({ length: 80 }, (_, i) => ({
   id: i,
@@ -26,6 +27,8 @@ const STARS = Array.from({ length: 80 }, (_, i) => ({
   duration: Math.random() * 4 + 2,
   delay: Math.random() * 4,
 }));
+
+
 
 const StarField = (): ReactElement => (
   <div
@@ -50,7 +53,72 @@ const StarField = (): ReactElement => (
   </div>
 );
 
+
+
+type Language = "english" | "hindi" | "mix";
+
+interface LanguageToggleProps {
+  language: Language;
+  onChange: (lang: Language) => void;
+  mood: Mood | null;
+}
+
+const LanguageToggle = ({
+  language,
+  onChange,
+  mood,
+}: LanguageToggleProps): ReactElement => {
+  const colorRgb = mood?.colorRgb ?? "155, 110, 255";
+  const color = mood?.color ?? "#9B6EFF";
+
+  const options: { value: Language; label: string }[] = [
+    { value: "english", label: "🇬🇧 EN" },
+    { value: "hindi", label: "🇮🇳 HI" },
+    { value: "mix", label: "🌐 Mix" },
+  ];
+
+  return (
+    <div className="flex items-center gap-2.5">
+      <span
+        className="text-[10px] font-semibold tracking-[2px] font-['Space_Grotesk'] shrink-0"
+        style={{ color: "rgba(255,255,255,0.2)" }}
+      >
+        LANGUAGE
+      </span>
+      <div
+        className="flex rounded-xl overflow-hidden"
+        style={{ border: "0.5px solid rgba(255,255,255,0.08)" }}
+      >
+        {options.map((opt, i) => (
+          <button
+            key={opt.value}
+            onClick={() => onChange(opt.value)}
+            className="px-3 py-1.5 text-[10px] font-semibold font-['Space_Grotesk'] transition-all duration-150"
+            style={{
+              background:
+                language === opt.value
+                  ? `rgba(${colorRgb}, 0.15)`
+                  : "transparent",
+              color: language === opt.value ? color : "rgba(255,255,255,0.3)",
+              borderRight:
+                i < options.length - 1
+                  ? "0.5px solid rgba(255,255,255,0.08)"
+                  : "none",
+            }}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
+
 const App = (): ReactElement => {
+  const [language, setLanguage] = useState<Language>("mix");
+
   const { moods, activeMood, selectMood } = useMood();
 
   const {
@@ -69,11 +137,11 @@ const App = (): ReactElement => {
 
   useEffect(() => {
     if (activeMood) {
-      fetchPlaylist(activeMood);
+      fetchPlaylist(activeMood, language);
     } else {
       clearPlaylist();
     }
-  }, [activeMood, fetchPlaylist, clearPlaylist]);
+  }, [activeMood, language, fetchPlaylist, clearPlaylist]);
 
   const handleMoodSelect = useCallback(
     (mood: Mood) => {
@@ -83,16 +151,19 @@ const App = (): ReactElement => {
   );
 
   const handleRegenerate = useCallback(() => {
-    if (activeMood) regenerate(activeMood);
-  }, [activeMood, regenerate]);
+    if (activeMood) regenerate(activeMood, language);
+  }, [activeMood, language, regenerate]);
 
   const handleShuffle = useCallback(() => {
     shufflePlaylist();
   }, [shufflePlaylist]);
 
+  const handleLanguageChange = useCallback((lang: Language) => {
+    setLanguage(lang);
+  }, []);
+
   return (
     <>
-      {/* Full page wrapper */}
       <div className="min-h-screen w-full flex items-center justify-center py-10 px-4 relative z-10">
         <StarField />
 
@@ -118,7 +189,6 @@ const App = (): ReactElement => {
                 MOODWAVE
               </span>
             </div>
-
             <div
               className="text-[10px] font-['DM_Sans'] rounded-full px-3 py-1 flex items-center gap-1.5"
               style={{
@@ -130,6 +200,13 @@ const App = (): ReactElement => {
               ✦ Powered by Gemini
             </div>
           </div>
+
+          {/* Language Toggle */}
+          <LanguageToggle
+            language={language}
+            onChange={handleLanguageChange}
+            mood={activeMood}
+          />
 
           {/* Mood Grid */}
           <MoodGrid

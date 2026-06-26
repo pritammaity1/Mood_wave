@@ -22,7 +22,13 @@ const server = http.createServer(async (req, res) => {
   req.on("data", (chunk) => (body += chunk));
   req.on("end", async () => {
     try {
-      const { moodLabel, moodSublabel } = JSON.parse(body);
+      const { moodLabel, moodSublabel, language = "mix" } = JSON.parse(body);
+      const languageInstruction =
+        language === "hindi"
+          ? "All 30 songs must be Hindi/Bollywood songs only."
+          : language === "english"
+            ? "All 30 songs must be English songs only."
+            : "Mix of Hindi/Bollywood and English songs — roughly 50/50.";
 
       if (!moodLabel || !moodSublabel) {
         res.writeHead(400, { "Content-Type": "application/json" });
@@ -42,6 +48,7 @@ const server = http.createServer(async (req, res) => {
 You are MoodWave, a premium AI music curator.
 
 The user is feeling: ${moodLabel} (${moodSublabel})
+Language preference: ${languageInstruction}
 
 Respond with ONLY a valid JSON object — no markdown, no backticks, no extra text.
 

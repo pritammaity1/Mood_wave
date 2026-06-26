@@ -1,8 +1,8 @@
-import { useState } from "react";
 import type { ReactElement } from "react";
 import type { Song, Mood } from "../types";
 import { openAllOnSpotify, openAllOnYoutube } from "../utils/links";
 import SongRow from "./SongRow";
+import { useRef, useEffect } from "react";
 
 interface PlaylistProps {
   songs: Song[];
@@ -22,28 +22,40 @@ const YouTubeIcon = (): ReactElement => (
   </svg>
 );
 
-const SkeletonRow = (): ReactElement => (
-  <div className="flex items-center gap-3 px-4 py-2.5 border-b border-white/[0.04] last:border-b-0">
-    <div className="w-5 h-2.5 bg-white/8 rounded-full animate-pulse shrink-0" />
-    <div className="flex-1 flex items-center gap-2">
-      <div className="h-2.5 bg-white/8 rounded-full w-1/3 animate-pulse" />
-      <div className="h-2 bg-white/5 rounded-full w-1/4 animate-pulse" />
-    </div>
-    <div className="flex gap-1.5">
-      <div className="w-10 h-6 bg-white/8 rounded-md animate-pulse" />
-      <div className="w-10 h-6 bg-white/8 rounded-md animate-pulse" />
+const SkeletonCard = (): ReactElement => (
+  <div
+    className="shrink-0 rounded-xl p-3 animate-pulse"
+    style={{
+      width: "150px",
+      minHeight: "110px",
+      background: "rgba(255,255,255,0.03)",
+      border: "0.5px solid rgba(255,255,255,0.06)",
+    }}
+  >
+    <div className="h-2 bg-white/8 rounded-full w-1/4 mb-2" />
+    <div className="h-3 bg-white/8 rounded-full w-full mb-1.5" />
+    <div className="h-2.5 bg-white/8 rounded-full w-2/3 mb-4" />
+    <div className="flex gap-1.5 mt-auto">
+      <div className="h-6 bg-white/8 rounded-md flex-1" />
+      <div className="h-6 bg-white/8 rounded-md flex-1" />
     </div>
   </div>
 );
 
-const INITIAL_VISIBLE = 8;
-
 const Playlist = ({ songs, mood, isLoading }: PlaylistProps): ReactElement => {
-  const [isExpanded, setIsExpanded] = useState(false);
   const { colorRgb } = mood;
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const visibleSongs = isExpanded ? songs : songs.slice(0, INITIAL_VISIBLE);
-  const remaining = songs.length - INITIAL_VISIBLE;
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, []);
 
   return (
     <section aria-label="Generated playlist">
@@ -69,11 +81,12 @@ const Playlist = ({ songs, mood, isLoading }: PlaylistProps): ReactElement => {
           )}
         </div>
 
-        {/* Bulk buttons */}
+        {/* Bulk open buttons */}
         {!isLoading && songs.length > 0 && (
           <div className="flex gap-2">
             <button
               onClick={() => openAllOnYoutube(songs)}
+              aria-label="Open all songs on YouTube Music"
               className="flex items-center gap-1.5 text-[10px] font-['DM_Sans'] rounded-full px-3 py-1 border transition-all duration-150 hover:scale-105 active:scale-95 focus:outline-none"
               style={{
                 color: "#FF4444",
@@ -85,6 +98,7 @@ const Playlist = ({ songs, mood, isLoading }: PlaylistProps): ReactElement => {
             </button>
             <button
               onClick={() => openAllOnSpotify(songs)}
+              aria-label="Open all songs on Spotify"
               className="flex items-center gap-1.5 text-[10px] font-['DM_Sans'] rounded-full px-3 py-1 border transition-all duration-150 hover:scale-105 active:scale-95 focus:outline-none"
               style={{
                 color: "#1DB954",
@@ -98,36 +112,60 @@ const Playlist = ({ songs, mood, isLoading }: PlaylistProps): ReactElement => {
         )}
       </div>
 
-      {/* Song list */}
-      <div
-        className="rounded-2xl overflow-hidden"
-        style={{
-          background: "rgba(255,255,255,0.015)",
-          borderWidth: "0.5px",
-          borderStyle: "solid",
-          borderColor: "rgba(255,255,255,0.06)",
-        }}
-      >
-        {isLoading &&
-          Array.from({ length: INITIAL_VISIBLE }).map((_, i) => (
-            <SkeletonRow key={i} />
-          ))}
+      {/* Horizontal scroll container */}
+      <div className="relative">
+        <div
+          ref={scrollRef}
+          className="flex gap-2.5 overflow-x-auto pb-2 min-h-[130px]"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {isLoading &&
+            Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
 
-        {!isLoading &&
-          visibleSongs.map((song, i) => (
-            <SongRow key={song.id} song={song} index={i} mood={mood} />
-          ))}
+          {!isLoading &&
+            songs
+              .filter(Boolean)
+              .map((song, i) => (
+                <SongRow key={song.id} song={song} index={i} mood={mood} />
+              ))}
+        </div>
 
-        {!isLoading && songs.length > INITIAL_VISIBLE && (
-          <button
-            onClick={() => setIsExpanded((e) => !e)}
-            className="w-full flex items-center justify-center gap-2 py-2.5 text-[11px] font-['DM_Sans'] border-t border-white/[0.04] transition-colors duration-150 hover:bg-white/[0.03] focus:outline-none"
-            style={{ color: `rgba(${colorRgb}, 0.5)` }}
-          >
-            {isExpanded ? "Show less ↑" : `+ ${remaining} more songs ↓`}
-          </button>
-        )}
+        {/* Left fade */}
+        <div
+          className="absolute left-0 top-0 bottom-2 w-8 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to right, rgba(5,5,9,0.8), transparent)",
+          }}
+        />
+
+        {/* Right fade */}
+        <div
+          className="absolute right-0 top-0 bottom-2 w-8 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to left, rgba(5,5,9,0.8), transparent)",
+          }}
+        />
       </div>
+
+      {/* Scroll hint */}
+      {!isLoading && songs.length > 0 && (
+        <div className="flex items-center justify-between mt-2 px-1">
+          <span
+            className="text-[9px] font-['DM_Sans']"
+            style={{ color: `rgba(${colorRgb}, 0.3)` }}
+          >
+            ← scroll →
+          </span>
+          <span
+            className="text-[9px] font-['DM_Sans']"
+            style={{ color: `rgba(${colorRgb}, 0.3)` }}
+          >
+            {songs.length} songs total
+          </span>
+        </div>
+      )}
     </section>
   );
 };

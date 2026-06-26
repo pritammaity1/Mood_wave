@@ -75,7 +75,7 @@ const VibeCard = ({
             className="text-[10px] tracking-[2.5px] font-semibold font-['Space_Grotesk']"
             style={{ color: `rgba(${colorRgb}, 0.55)` }}
           >
-            GEMINI'S VIBE
+            VIBING
           </span>
         </div>
 
@@ -110,7 +110,7 @@ const VibeCard = ({
             </p>
 
             {/* Tags — horizontal scrollable */}
-            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+            <div className="flex gap-1.5 flex-wrap  scrollbar-hide">
               {playlist.tags.map((tag) => (
                 <span
                   key={tag}
